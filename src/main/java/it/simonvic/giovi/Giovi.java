@@ -98,10 +98,6 @@ public class Giovi {
 	public static void main(String[] args) throws IOException, ParseException {
 		CommandLine cli = new DefaultParser().parse(OPTIONS, args);
 
-		long verbosity = Stream.of(cli.getOptions())
-			.filter(OPT_VERBOSE::equals)
-			.count();
-
 		if (cli.hasOption(OPT_HELP)) {
 			printHelp();
 			System.exit(0);
@@ -112,70 +108,16 @@ public class Giovi {
 			return;
 		}
 
-		String[] cliArgs = cli.getArgs();
-
 		boolean debugAst = cli.hasOption(OPT_DEBUG_AST);
 		if (debugAst) {
-			String showMethod = switch (cli.getOptionValue(OPT_DEBUG_AST)) {
-				case "gui" -> "-gui";
-				case "text" -> "-tree";
-				default -> {
-					printHelp();
-					System.exit(1);
-					yield null;
-				}
-			};
-			var testrigArgs = new ArrayList<>(
-				List.of(
-					"it.simonvic.giovi.antlr.Giovi",
-					"begin",
-					showMethod
-				)
-			);
-			if (cli.hasOption(OPT_FROM_ARG)) {
-				// from argument
-				System.setIn(new ByteArrayInputStream(cli.getOptionValue(OPT_FROM_ARG).getBytes()));
-			} else if (cliArgs.length == 1) {
-				// from file
-				testrigArgs.add(cliArgs[0]);
-			}
-			// from stdin
-			try {
-				TestRig.main(testrigArgs.toArray(new String[] {}));
-			} catch (Exception e) {
-				System.err.println(e.getMessage());
-				System.exit(1);
-			}
+			debugAst(cli);
 			return;
 		}
 
-		Module module;
-		CharStream charStream;
-		if (cli.hasOption(OPT_FROM_ARG)) {
-			charStream = CharStreams.fromString(cli.getOptionValue(OPT_FROM_ARG));
-			module = new NativeModule("--", GioviVisitor.ROOT_MODULE);
-		} else {
-			if (cliArgs.length < 1) {
-				printHelp();
-				System.exit(1);
-			}
-			String arg = cliArgs[0];
-			if (arg.equals("-")) {
-				charStream = CharStreams.fromStream(System.in);
-				module = new NativeModule("-", GioviVisitor.ROOT_MODULE);
-			} else {
-				charStream = CharStreams.fromStream(new FileInputStream(arg));
-				module = new FileModule(URI.create("file://" + arg));
-			}
-		}
-
-		var lexer = new GioviLexer(charStream);
-		var parser = new GioviParser(new CommonTokenStream(lexer));
-		var tree = parser.begin();
-		var visitor = new GioviVisitor(module);
 		try {
-			visitor.visit(tree);
+			visit(cli);
 		} catch (GioviException ex) {
+			int verbosity = cli.getOptionCount(OPT_VERBOSE);
 			if (verbosity >= 3) {
 				ex.printStackTrace();
 			} else {
@@ -195,6 +137,80 @@ public class Giovi {
 			System.exit(1);
 		}
 
+	}
+
+	/**
+	 * Run the interpreter
+	 * @param cli
+	 * @throws IOException
+	 */
+	private static void visit(CommandLine cli) throws IOException {
+		Module module;
+		CharStream charStream;
+		if (cli.hasOption(OPT_FROM_ARG)) {
+			charStream = CharStreams.fromString(cli.getOptionValue(OPT_FROM_ARG));
+			module = new NativeModule("--", GioviVisitor.ROOT_MODULE);
+		} else {
+			String[] cliArgs = cli.getArgs();
+			if (cliArgs.length < 1) {
+				printHelp();
+				System.exit(1);
+			}
+			String fileArg = cliArgs[0];
+			if (fileArg.equals("-")) {
+				charStream = CharStreams.fromStream(System.in);
+				module = new NativeModule("-", GioviVisitor.ROOT_MODULE);
+			} else {
+				charStream = CharStreams.fromStream(new FileInputStream(fileArg));
+				module = new FileModule(URI.create("file://" + fileArg));
+			}
+		}
+
+		var lexer = new GioviLexer(charStream);
+		var parser = new GioviParser(new CommonTokenStream(lexer));
+		var tree = parser.begin();
+		var visitor = new GioviVisitor(module);
+		visitor.visit(tree);
+	}
+
+	/**
+	 * Run the test rig
+	 * @param cli
+	 */
+	private static void debugAst(CommandLine cli) {
+		String showMethod = switch (cli.getOptionValue(OPT_DEBUG_AST)) {
+			case "gui" -> "-gui";
+			case "text" -> "-tree";
+			default -> {
+				printHelp();
+				System.exit(1);
+				yield null;
+			}
+		};
+		var testrigArgs = new ArrayList<>(
+			List.of(
+				"it.simonvic.giovi.antlr.Giovi",
+				"begin",
+				showMethod
+			)
+		);
+		if (cli.hasOption(OPT_FROM_ARG)) {
+			// code from argument
+			System.setIn(new ByteArrayInputStream(cli.getOptionValue(OPT_FROM_ARG).getBytes()));
+		} else {
+			String[] cliArgs = cli.getArgs();
+			if (cliArgs.length == 1) {
+				// code from file
+				testrigArgs.add(cliArgs[0]);
+			}
+			// code from stdin
+		}
+		try {
+			TestRig.main(testrigArgs.toArray(new String[] {}));
+		} catch (Exception e) {
+			System.err.println(e.getMessage());
+			System.exit(1);
+		}
 	}
 
 }
