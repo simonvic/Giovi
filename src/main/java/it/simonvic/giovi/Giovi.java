@@ -134,18 +134,19 @@ public class Giovi {
 		} catch (GioviException ex) {
 			if (verbosity >= 3) {
 				ex.printStackTrace();
-			} else if (verbosity >= 1) {
-				Throwable cause = ex.getCause();
-				while (cause != null) {
-					if (verbosity >= 2) {
-						System.err.println("=> " + cause);
-					} else {
-						System.err.println("=> " + cause.getMessage());
-					}
-					cause = cause.getCause();
-				}
 			} else {
 				System.err.println(ex.getMessage());
+				if (verbosity >= 1) {
+					Throwable cause = ex.getCause();
+					while (cause != null) {
+						if (verbosity >= 2) {
+							System.err.println("=> " + cause);
+						} else {
+							System.err.println("=> " + cause.getMessage());
+						}
+						cause = cause.getCause();
+					}
+				}
 			}
 			System.exit(1);
 		}
