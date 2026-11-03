@@ -97,7 +97,7 @@ public class Giovi {
 
 		if (cli.hasOption(OPT_HELP)) {
 			printHelp();
-			return;
+			System.exit(0);
 		}
 
 		if (cli.hasOption(OPT_SHELL)) {
@@ -113,7 +113,7 @@ public class Giovi {
 		} else {
 			if (cli.getArgs().length < 1) {
 				printHelp();
-				return;
+				System.exit(1);
 			}
 			String arg = cli.getArgs()[0];
 			if (arg.equals("-")) {
@@ -147,6 +147,7 @@ public class Giovi {
 			} else {
 				System.err.println(ex.getMessage());
 			}
+			System.exit(1);
 		}
 
 	}
