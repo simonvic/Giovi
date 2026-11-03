@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
 import org.antlr.v4.gui.TestRig;
 import org.antlr.v4.runtime.CharStream;
@@ -48,20 +47,6 @@ public class Giovi {
 		.desc("Interpret code from argument")
 		.get();
 
-	private static final Option OPT_FORMAT = Option.builder()
-		.longOpt("format")
-		.hasArg()
-		.argName("file")
-		.desc("Format a giovi file")
-		.get();
-
-	private static final Option OPT_FORMAT_OUTPUT = Option.builder()
-		.longOpt("format-output")
-		.hasArg()
-		.argName("output-file")
-		.desc("Choose where to output formatted Giovi file")
-		.get();
-
 	private static final Option OPT_DEBUG_AST = Option.builder()
 		.longOpt("debug-ast")
 		.desc("Debug AST")
@@ -75,8 +60,6 @@ public class Giovi {
 		OPT_VERBOSE,
 		OPT_SHELL,
 		OPT_FROM_ARG,
-		OPT_FORMAT,
-		OPT_FORMAT_OUTPUT,
 		OPT_DEBUG_AST
 	);
 
