@@ -25,18 +25,18 @@ public class Giovi {
 	private static final Option OPT_HELP = Option.builder()
 		.option("h")
 		.longOpt("help")
-		.desc("Show this help")
+		.desc("Show this help.")
 		.get();
 
 	private static final Option OPT_VERBOSE = Option.builder()
 		.option("v")
 		.longOpt("verbose")
-		.desc("")
+		.desc("Set verbosity level. This option can be repeated to increase the level by one.")
 		.get();
 
 	private static final Option OPT_SHELL = Option.builder()
 		.longOpt("shell")
-		.desc("Launch interactive REPL Giovi shell")
+		.desc("Launch interactive REPL Giovi shell.")
 		.get();
 
 	private static final Option OPT_FROM_ARG = Option.builder()
@@ -44,15 +44,14 @@ public class Giovi {
 		.longOpt("from")
 		.hasArg()
 		.argName("code")
-		.desc("Interpret code from argument")
+		.desc("Read code from argument.")
 		.get();
 
-	private static final Option OPT_DEBUG_AST = Option.builder()
-		.longOpt("debug-ast")
-		.desc("Debug AST")
+	private static final Option OPT_SHOW_TREE = Option.builder()
+		.longOpt("show-tree")
 		.hasArg()
 		.argName("text|gui")
-		.desc("Choose how to show the debug AST")
+		.desc("Show the parsed code as tree, either as text (s-expression) or in a GUI.")
 		.get();
 
 	private static final Options OPTIONS = optionsOf(
@@ -60,7 +59,7 @@ public class Giovi {
 		OPT_VERBOSE,
 		OPT_SHELL,
 		OPT_FROM_ARG,
-		OPT_DEBUG_AST
+		OPT_SHOW_TREE
 	);
 
 	private static void printHelp() {
@@ -91,9 +90,9 @@ public class Giovi {
 			return;
 		}
 
-		boolean debugAst = cli.hasOption(OPT_DEBUG_AST);
-		if (debugAst) {
-			debugAst(cli);
+		boolean showTree = cli.hasOption(OPT_SHOW_TREE);
+		if (showTree) {
+			showTree(cli);
 			return;
 		}
 
@@ -160,8 +159,8 @@ public class Giovi {
 	 * Run the test rig
 	 * @param cli
 	 */
-	private static void debugAst(CommandLine cli) {
-		String showMethod = switch (cli.getOptionValue(OPT_DEBUG_AST)) {
+	private static void showTree(CommandLine cli) {
+		String showMethod = switch (cli.getOptionValue(OPT_SHOW_TREE)) {
 			case "gui" -> "-gui";
 			case "text" -> "-tree";
 			default -> {
