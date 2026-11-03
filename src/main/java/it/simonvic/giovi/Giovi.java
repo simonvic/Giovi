@@ -1,10 +1,14 @@
 package it.simonvic.giovi;
 
+import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Stream;
 
+import org.antlr.v4.gui.TestRig;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
@@ -61,6 +65,9 @@ public class Giovi {
 	private static final Option OPT_DEBUG_AST = Option.builder()
 		.longOpt("debug-ast")
 		.desc("Debug AST")
+		.hasArg()
+		.argName("text|gui")
+		.desc("Choose how to show the debug AST")
 		.get();
 
 	private static final Options OPTIONS = optionsOf(
@@ -105,17 +112,54 @@ public class Giovi {
 			return;
 		}
 
+		String[] cliArgs = cli.getArgs();
+
+		boolean debugAst = cli.hasOption(OPT_DEBUG_AST);
+		if (debugAst) {
+			String showMethod = switch (cli.getOptionValue(OPT_DEBUG_AST)) {
+				case "gui" -> "-gui";
+				case "text" -> "-tree";
+				default -> {
+					printHelp();
+					System.exit(1);
+					yield null;
+				}
+			};
+			var testrigArgs = new ArrayList<>(
+				List.of(
+					"it.simonvic.giovi.antlr.Giovi",
+					"begin",
+					showMethod
+				)
+			);
+			if (cli.hasOption(OPT_FROM_ARG)) {
+				// from argument
+				System.setIn(new ByteArrayInputStream(cli.getOptionValue(OPT_FROM_ARG).getBytes()));
+			} else if (cliArgs.length == 1) {
+				// from file
+				testrigArgs.add(cliArgs[0]);
+			}
+			// from stdin
+			try {
+				TestRig.main(testrigArgs.toArray(new String[] {}));
+			} catch (Exception e) {
+				System.err.println(e.getMessage());
+				System.exit(1);
+			}
+			return;
+		}
+
 		Module module;
 		CharStream charStream;
 		if (cli.hasOption(OPT_FROM_ARG)) {
 			charStream = CharStreams.fromString(cli.getOptionValue(OPT_FROM_ARG));
 			module = new NativeModule("--", GioviVisitor.ROOT_MODULE);
 		} else {
-			if (cli.getArgs().length < 1) {
+			if (cliArgs.length < 1) {
 				printHelp();
 				System.exit(1);
 			}
-			String arg = cli.getArgs()[0];
+			String arg = cliArgs[0];
 			if (arg.equals("-")) {
 				charStream = CharStreams.fromStream(System.in);
 				module = new NativeModule("-", GioviVisitor.ROOT_MODULE);
