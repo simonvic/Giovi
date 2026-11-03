@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import giovi.Range;
+import giovi.lang.GioviText;
 import it.simonvic.giovi.util.GioviLists;
 
 public class TestGioviText {
@@ -526,6 +527,64 @@ public class TestGioviText {
 					.isEqualTo(Range.of(0, 4, 1));
 			}
 
+		}
+
+	}
+
+	@Nested
+	class Interpolation {
+
+		@ParameterizedTest
+		@CsvSource(textBlock = """
+			"$foo", 69
+			"foo $foo", foo 69
+			"$foo foo", 69 foo
+			"foo $foo foo", foo 69 foo
+			""")
+		void testThat_simpleIdentifier_isInterpolated(String expression, String expected) {
+			assertThat(
+				visitExpression(
+					visit(
+						"""
+						foo Int <- 69
+						"""
+					),
+					expression
+				)
+			).isEqualTo(new GioviText(expected));
+		}
+
+		@ParameterizedTest
+		@CsvSource(textBlock = """
+			"${foo}", 69
+			"foo ${foo}", foo 69
+			"${foo} foo", 69 foo
+			"foo ${foo} foo", foo 69 foo
+			""")
+		void testThat_expression_simpleIdentifier_isInterpolated(
+			String expression, String expected
+		) {
+			assertThat(
+				visitExpression(
+					visit(
+						"""
+						foo Int <- 69
+						"""
+					),
+					expression
+				)
+			).isEqualTo(new GioviText(expected));
+		}
+
+		@ParameterizedTest
+		@CsvSource(textBlock = """
+			"${{69}}", 69
+			"${25 * {5 - 3} + 19}", 69
+			"${<69>.{0}}", 69
+			""")
+		void testThat_parenthesizedExpression_isInterpolated(String expression, String expected) {
+			assertThat(visitExpression(expression))
+				.isEqualTo(new GioviText(expected));
 		}
 
 	}
