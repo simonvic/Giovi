@@ -86,7 +86,7 @@ public class TextProcessor {
 
 	public static String injectExpressions(String text, GioviVisitor visitor) {
 		return Pattern
-			.compile("\\$\\{([^{\\$]*)}")
+			.compile("\\$\\{([^\\$]*)}")
 			.matcher(text)
 			.replaceAll(matchResult -> {
 				GioviLexer lexer = new GioviLexer(CharStreams.fromString(matchResult.group(1)));
