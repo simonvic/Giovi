@@ -103,7 +103,7 @@ public record GioviMap(
 	public String toString() {
 		var i = value.entrySet().iterator();
 		if (!i.hasNext())
-			return "[{" + type.keyType() + "}:{" + type.elementType() + "}]";
+			return "[{" + type.keyType() + "}=>{" + type.elementType() + "}]";
 
 		StringBuilder sb = new StringBuilder();
 		sb.append('[');
