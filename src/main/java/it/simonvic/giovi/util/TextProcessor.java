@@ -19,6 +19,40 @@ import it.simonvic.giovi.lang.Scope;
 public class TextProcessor {
 
 
+	private static final String QUOTED_REPLACEMENT_SLASH = Matcher.quoteReplacement("\\");
+	private static final Pattern PATTERN_QUOTED_ESCAPED_SLASH = Pattern.compile(
+		Pattern.quote("\\\\")
+	);
+	private static final Pattern PATTERN_QUOTED_ESCAPED_SPACE = Pattern.compile(
+		Pattern.quote("\\s")
+	);
+	private static final Pattern PATTERN_QUOTED_ESCAPED_TAB = Pattern.compile(
+		Pattern.quote("\\t")
+	);
+	private static final Pattern PATTERN_QUOTED_ESCAPED_NEWLINE = Pattern.compile(
+		Pattern.quote("\\n")
+	);
+	private static final Pattern PATTERN_QUOTED_ESCAPED_BACKSPACE = Pattern.compile(
+		Pattern.quote("\\b")
+	);
+	private static final Pattern PATTERN_QUOTED_ESCAPED_RETURN = Pattern.compile(
+		Pattern.quote("\\r")
+	);
+	private static final Pattern PATTERN_QUOTED_ESCAPED_FORMFEED = Pattern.compile(
+		Pattern.quote("\\f")
+	);
+
+	private static final Pattern PATTERN_ESCAPE_CHAR = Pattern.compile(
+		Matcher.quoteReplacement("\\([\"'${}])")
+	);
+
+	private static final Pattern PATTERN_ESCAPE_UNICODE = Pattern.compile(
+		Matcher.quoteReplacement("\\u([a-fA-F0-9]{4})")
+	);
+
+	private static final Pattern PATTERN_EXPRESSION = Pattern.compile("\\$\\{([^\\$]*)}");
+	private static final Pattern PATTERN_VARIABLE = Pattern.compile("\\$[a-zA-Z]\\w*");
+
 	private String text;
 
 	public TextProcessor(String text) {
@@ -68,8 +102,7 @@ public class TextProcessor {
 	}
 
 	public static String injectVariables(String text, Scope scope) {
-		return Pattern
-			.compile("\\$[a-zA-Z]\\w*")
+		return PATTERN_VARIABLE
 			.matcher(text)
 			.replaceAll(
 				matchResult -> scope
@@ -85,8 +118,7 @@ public class TextProcessor {
 	}
 
 	public static String injectExpressions(String text, GioviVisitor visitor) {
-		return Pattern
-			.compile("\\$\\{([^\\$]*)}")
+		return PATTERN_EXPRESSION
 			.matcher(text)
 			.replaceAll(matchResult -> {
 				GioviLexer lexer = new GioviLexer(CharStreams.fromString(matchResult.group(1)));
@@ -164,21 +196,17 @@ public class TextProcessor {
 	}
 
 	public static String unescapeEscapes(String text) {
-		text = text.replaceAll(Pattern.quote("\\\\"), Matcher.quoteReplacement("\\"));
-		text = text.replaceAll(Pattern.quote("\\s"), "\s");
-		text = text.replaceAll(Pattern.quote("\\t"), "\t");
-		text = text.replaceAll(Pattern.quote("\\n"), "\n");
-		text = text.replaceAll(Pattern.quote("\\b"), "\b");
-		text = text.replaceAll(Pattern.quote("\\r"), "\r");
-		text = text.replaceAll(Pattern.quote("\\f"), "\f");
-		text = Pattern
-			.compile(Matcher.quoteReplacement("\\([\"'${}])"))
-			.matcher(text)
-			.replaceAll(result -> result.group(1));
-		text = Pattern
-			.compile(Matcher.quoteReplacement("\\u([a-fA-F0-9]{4})"))
-			.matcher(text)
-			.replaceAll(result -> String.valueOf((char) Integer.parseInt(result.group(1), 16)));
+		text = PATTERN_QUOTED_ESCAPED_SLASH.matcher(text).replaceAll(QUOTED_REPLACEMENT_SLASH);
+		text = PATTERN_QUOTED_ESCAPED_SPACE.matcher(text).replaceAll("\s");
+		text = PATTERN_QUOTED_ESCAPED_TAB.matcher(text).replaceAll("\t");
+		text = PATTERN_QUOTED_ESCAPED_NEWLINE.matcher(text).replaceAll("\n");
+		text = PATTERN_QUOTED_ESCAPED_BACKSPACE.matcher(text).replaceAll("\b");
+		text = PATTERN_QUOTED_ESCAPED_RETURN.matcher(text).replaceAll("\r");
+		text = PATTERN_QUOTED_ESCAPED_FORMFEED.matcher(text).replaceAll("\f");
+		text = PATTERN_ESCAPE_CHAR.matcher(text).replaceAll(result -> result.group(1));
+		text = PATTERN_ESCAPE_UNICODE.matcher(text).replaceAll(
+			result -> String.valueOf((char) Integer.parseInt(result.group(1), 16))
+		);
 		return text;
 	}
 
