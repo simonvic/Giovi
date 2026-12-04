@@ -587,6 +587,62 @@ public class TestGioviText {
 				.isEqualTo(new GioviText(expected));
 		}
 
+		@Test
+		void testThat_multilineInterpolation_isInterpolated() {
+			assertThat(
+				visitExpression(
+					visit(
+						"""
+						foo Text <- "world"
+						"""
+					),
+					"""
+					"{hello ${
+						# comment
+						foo
+						# comment
+					}}"
+					"""
+				)
+			).isEqualTo(new GioviText("hello world"));
+		}
+
+		@Test
+		void testThat_nestedText_inText_isInterpolated() {
+			assertThat(
+				visitExpression(
+					// without java escapes: "hello ${\"world"}"
+					"""
+					"hello ${\\"world\\"}"
+					"""
+				)
+			).isEqualTo(new GioviText("hello world"));
+		}
+
+		@Test
+		void testThat_nestedText_inTextBlock_isInterpolated() {
+			assertThat(
+				visitExpression(
+					// without java escapes: "{hello ${ "world" }}"
+					"""
+					"{hello ${"world"}}"
+					"""
+				)
+			).isEqualTo(new GioviText("hello world"));
+		}
+
+		@Test
+		void testThat_nestedTextBlock_inText_isInterpolated() {
+			assertThat(
+				visitExpression(
+					// without java escapes: "hello ${ "{world}" }"
+					"""
+					"hello ${\\"{world}\\"}"
+					"""
+				)
+			).isEqualTo(new GioviText("hello world"));
+		}
+
 	}
 
 }
