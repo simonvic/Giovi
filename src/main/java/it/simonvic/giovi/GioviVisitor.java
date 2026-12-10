@@ -730,8 +730,12 @@ public class GioviVisitor extends GioviParserBaseVisitor<GioviParserVisitResult>
 
 	@Override
 	public GioviParserVisitResult visitListCreation(ListCreationContext ctx) {
-		var entries = new ArrayList<Entry<?>>(ctx.listEntries().listEntry().size());
-		for (var entryCtx : ctx.listEntries().listEntry()) {
+		var listEntriesCtx = ctx.listEntries();
+		if (listEntriesCtx == null) {
+			return new GioviList(new GioviTypeList(GioviType.VOID));
+		}
+		var entries = new ArrayList<Entry<?>>(listEntriesCtx.listEntry().size());
+		for (var entryCtx : listEntriesCtx.listEntry()) {
 			var entry = visit(entryCtx);
 			switch (entry) {
 				case Range<?> range -> entries.addAll(range.expandAsVarEntries());
