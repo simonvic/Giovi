@@ -20,13 +20,13 @@ public class TestExpressionContainment {
 	}
 
 	@ParameterizedTest
-	@CsvSource(textBlock = """
-		[0 1 2 3] =~ 2, true
-		[0 1 2 3] =~ 3, true
-		[0 1 2 3] =~ 4, false
-		2 ~= [0 1 2 3], true
-		3 ~= [0 1 2 3], true
-		4 ~= [0 1 2 3], false
+	@CsvSource(delimiter = '|', textBlock = """
+		[0, 1, 2, 3] =~ 2 | true
+		[0, 1, 2, 3] =~ 3 | true
+		[0, 1, 2, 3] =~ 4 | false
+		2 ~= [0, 1, 2, 3] | true
+		3 ~= [0, 1, 2, 3] | true
+		4 ~= [0, 1, 2, 3] | false
 		""")
 	void testLists(String code, boolean expected) {
 		assertEquals(expected, visitExpression(code).asNativeBool());

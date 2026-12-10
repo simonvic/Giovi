@@ -35,7 +35,7 @@ public class TestGioviList {
 		void listOfInt_shouldBe_listOfGioviInt() {
 			assertThat(
 				visitExpression("""
-					[ 1 2 3 4 ]
+					[1, 2, 3, 4]
 					""")
 					.asGioviList()
 					.type()
@@ -48,7 +48,7 @@ public class TestGioviList {
 		void listOfReal_shouldBe_listOfGioviReal() {
 			assertThat(
 				visitExpression("""
-					[ 1.0 2.0 3.0 4.0 ]
+					[1.0, 2.0, 3.0, 4.0]
 					""")
 					.asGioviList()
 					.type()
@@ -61,7 +61,7 @@ public class TestGioviList {
 		void listOfText_shouldBe_listOfGioviText() {
 			assertThat(
 				visitExpression("""
-					[ "A" "B" "C" ]
+					["A", "B", "C"]
 					""")
 					.asGioviList()
 					.type()
@@ -74,7 +74,7 @@ public class TestGioviList {
 		void listOfBool_shouldBe_listOfGioviBool() {
 			assertThat(
 				visitExpression("""
-					[ true false true true ]
+					[true, false, true, true]
 					""")
 					.asGioviList()
 					.type()
@@ -85,7 +85,7 @@ public class TestGioviList {
 		@Test
 		void listOfMixedTypes_shouldThrow() {
 			assertThatExceptionOfType(GioviException.class).isThrownBy(() -> visitExpression("""
-				[ 1 2 3.0 4 "hello" 5 ]
+				[1, 2, 3.0, 4, "hello", 5]
 				"""));
 		}
 
@@ -93,7 +93,7 @@ public class TestGioviList {
 		void listOfMixedButCompatibleTypes_shouldInferWidestType() {
 			assertThat(
 				visitExpression("""
-					[1n 1i 1r]
+					[1n, 1i, 1r]
 					""")
 					.asGioviList()
 					.type()
@@ -106,7 +106,7 @@ public class TestGioviList {
 		void listOfMixedButCompatibleTypes_shouldHaveAllValuesWidened() {
 			assertThat(
 				visitExpression("""
-					[1n 1i 1r]
+					[1n, 1i, 1r]
 					""")
 					.asGioviList()
 					.value()
@@ -120,7 +120,7 @@ public class TestGioviList {
 		void listOfListOfPrimitive_shouldHaveGioviTypeOfListOfPrimitive() {
 			assertThat(
 				visitExpression("""
-					[ [1 2 3] [1 2 3] ]
+					[[1, 2, 3], [1, 2, 3]]
 					""")
 					.asGioviList()
 					.type()
@@ -132,7 +132,7 @@ public class TestGioviList {
 		void listOfMixedButCompatibleListOfPrimitive_shouldHaveGioviTypeOfListOfWidestType() {
 			assertThat(
 				visitExpression("""
-					[ [1n 2n 3n] [1i 2i 3i] [1r 2r 3r] ]
+					[[1n, 2n, 3n], [1i, 2i, 3i], [1r, 2r, 3r]]
 					""")
 					.asGioviList()
 					.type()
@@ -148,7 +148,7 @@ public class TestGioviList {
 		void listOfMixedButCompatibleListOfPrimitive_shouldCastAllEntriesToWidestType() {
 			assertThat(
 				visitExpression("""
-					[ [1n 2n 3n] [1i 2i 3i] [1r 2r 3r] ]
+					[[1n, 2n, 3n], [1i, 2i, 3i], [1r, 2r, 3r]]
 					""")
 					.asGioviList()
 					.value()
@@ -162,7 +162,7 @@ public class TestGioviList {
 		void listOfMixedList_shouldThrow() {
 			assertThatExceptionOfType(GioviException.class)
 				.isThrownBy(() -> visitExpression("""
-					[ ["hello" "world"] [1 2 3] ]
+					[["hello", "world"], [1, 2, 3]]
 					"""));
 		}
 
@@ -183,7 +183,7 @@ public class TestGioviList {
 				assertThat(
 					visit("""
 						x [Int]
-						[1 2 3] -> x
+						[1, 2, 3] -> x
 						""")
 						.getCurrentScope()
 						.getVariable("x")
@@ -197,7 +197,7 @@ public class TestGioviList {
 				assertThat(
 					visit("""
 						x [Real]
-						[1 2 3] -> x
+						[1, 2, 3] -> x
 						""")
 						.getCurrentScope()
 						.getVariable("x")
@@ -211,7 +211,7 @@ public class TestGioviList {
 				assertThatExceptionOfType(OperatorNotSupported.class)
 					.isThrownBy(() -> visit("""
 						x [Int]
-						[1r 2r 3r] -> x
+						[1r, 2r, 3r] -> x
 						"""));
 			}
 
@@ -219,7 +219,7 @@ public class TestGioviList {
 			void redirPlusValue_shouldInsert() {
 				assertThat(
 					visit("""
-						[1 2] -> x [Int]
+						[1, 2] -> x [Int]
 						3 ->+ x
 						""")
 						.getCurrentScope()
@@ -233,7 +233,7 @@ public class TestGioviList {
 			void redirPlus_wideneableValue_shouldWiden() {
 				assertThat(
 					visit("""
-						[1r 2r] -> x [Real]
+						[1r, 2r] -> x [Real]
 						3 ->+ x
 						""")
 						.getCurrentScope()
@@ -256,7 +256,7 @@ public class TestGioviList {
 			void redirMinusValue_shouldRemove() {
 				assertThat(
 					visit("""
-						[1 2 3 4] -> x [Int]
+						[1, 2, 3, 4] -> x [Int]
 						4 ->- x
 						""")
 						.getCurrentScope()
@@ -270,7 +270,7 @@ public class TestGioviList {
 			void redirMinusValue_shouldRemoveFirstOccurence() {
 				assertThat(
 					visit("""
-						[1 2 4 3 4] -> x [Int]
+						[1, 2, 4, 3, 4] -> x [Int]
 						4 ->- x
 						""")
 						.getCurrentScope()
@@ -284,7 +284,7 @@ public class TestGioviList {
 			void redirMinus_narrowerValue_shouldRemove() {
 				assertThat(
 					visit("""
-						[1 2 3 4] -> x [Int]
+						[1, 2, 3, 4] -> x [Int]
 						4n ->- x
 						""")
 						.getCurrentScope()
@@ -298,8 +298,8 @@ public class TestGioviList {
 			void redirPlusList_shouldInsertAll() {
 				assertThat(
 					visit("""
-						[1 2 3] -> x [Int]
-						x +<- [4 5 6]
+						[1, 2, 3] -> x [Int]
+						x +<- [4, 5, 6]
 						""")
 						.getCurrentScope()
 						.getVariable("x")
@@ -312,8 +312,8 @@ public class TestGioviList {
 			void redirMinusList_shouldRemoveAll() {
 				assertThat(
 					visit("""
-						[1 2 3 4 5 6] -> x [Int]
-						x -<- [4 5 6]
+						[1, 2, 3, 4, 5, 6] -> x [Int]
+						x -<- [4, 5, 6]
 						""")
 						.getCurrentScope()
 						.getVariable("x")
@@ -326,7 +326,7 @@ public class TestGioviList {
 			void redirMinus_narrowerList_shouldRemove() {
 				assertThat(
 					visit("""
-						[1 2 3 4] -> x [Int]
+						[1, 2, 3, 4] -> x [Int]
 						[4n] ->- x
 						""")
 						.getCurrentScope()
@@ -340,8 +340,8 @@ public class TestGioviList {
 			void redirMinusList_shouldRemoveAllOccurences() {
 				assertThat(
 					visit("""
-						[4 5 1 6 5 2 3 4 5 6] -> x [Int]
-						[4 5 6] ->- x
+						[4, 5, 1, 6, 5, 2, 3, 4, 5, 6] -> x [Int]
+						[4, 5, 6] ->- x
 						""")
 						.getCurrentScope()
 						.getVariable("x")
@@ -355,12 +355,12 @@ public class TestGioviList {
 				assertThat(
 					visit("""
 						x [[Int]] <- [
-							[1 0 0]
-							[1 1 1]
-							[0 1 0]
-							[0 0 1]
+							[1, 0, 0],
+							[1, 1, 1],
+							[0, 1, 0],
+							[0, 0, 1],
 						]
-						x -<- [1 1 1]
+						x -<- [1, 1, 1]
 						""")
 						.getCurrentScope()
 						.getVariable("x")
@@ -380,13 +380,13 @@ public class TestGioviList {
 				assertThat(
 					visit("""
 						x [[Int]] <- [
-							[1 0 0]
-							[1 1 1]
-							[0 1 0]
-							[2 2 2]
-							[0 0 1]
+							[1, 0, 0],
+							[1, 1, 1],
+							[0, 1, 0],
+							[2, 2, 2],
+							[0, 0, 1],
 						]
-						x -<- [[1 1 1] [2 2 2]]
+						x -<- [[1, 1, 1], [2, 2, 2]]
 						""")
 						.getCurrentScope()
 						.getVariable("x")
@@ -405,7 +405,7 @@ public class TestGioviList {
 			void redirToListAccess_shouldChangeValueAtPosition() {
 				assertThat(
 					visit("""
-						[1 2 3] -> x [Int]
+						[1, 2, 3] -> x [Int]
 						69 -> x.1
 						""")
 						.getCurrentScope()
@@ -419,7 +419,7 @@ public class TestGioviList {
 			void redirToOutOfBoundListAccess_shouldThrow() {
 				assertThatExceptionOfType(IndexOutOfBoundsException.class)
 					.isThrownBy(() -> visit("""
-						[1 2 3] -> x [Int]
+						[1, 2, 3] -> x [Int]
 						69 -> x.420
 						"""));
 			}
@@ -435,7 +435,7 @@ public class TestGioviList {
 			void plus_list_shouldConcatenate() {
 				assertThat(
 					visitExpression("""
-						[1 2] + [2 3]
+						[1, 2] + [2, 3]
 						""")
 				).isEqualTo(
 					GioviLists.of(1, 2, 2, 3)
@@ -446,7 +446,7 @@ public class TestGioviList {
 			void plus_narrowerList_shouldConcatenate() {
 				assertThat(
 					visitExpression("""
-						[1r 2r] + [2 3]
+						[1r, 2r] + [2, 3]
 						""")
 				).isEqualTo(
 					GioviLists.of(1d, 2d, 2d, 3d)
@@ -458,7 +458,7 @@ public class TestGioviList {
 			void plus_widerList_shouldConcatenate() {
 				assertThat(
 					visitExpression("""
-						[1 2] + [2r 3r]
+						[1, 2] + [2r, 3r]
 						""")
 				).isEqualTo(
 					GioviLists.of(1d, 2d, 2d, 3d)
@@ -469,7 +469,7 @@ public class TestGioviList {
 			void plus_entry_shouldAdd() {
 				assertThat(
 					visitExpression("""
-						[1 2] + 3
+						[1, 2] + 3
 						""")
 				).isEqualTo(
 					GioviLists.of(1, 2, 3)
@@ -480,7 +480,7 @@ public class TestGioviList {
 			void plus_narrowerEntry_shouldAdd() {
 				assertThat(
 					visitExpression("""
-						[1r 2r] + 3
+						[1r, 2r] + 3
 						""")
 				).isEqualTo(
 					GioviLists.of(1d, 2d, 3d)
@@ -492,7 +492,7 @@ public class TestGioviList {
 			void plus_widerEntry_shouldAdd() {
 				assertThat(
 					visitExpression("""
-						[1 2] + 3r
+						[1, 2] + 3r
 						""")
 				).isEqualTo(
 					GioviLists.of(1d, 2d, 3d)
@@ -503,7 +503,7 @@ public class TestGioviList {
 			void minus_list_shouldIntersecate() {
 				assertThat(
 					visitExpression("""
-						[1 2 3 2] - [2 4]
+						[1, 2, 3, 2] - [2, 4]
 						""")
 				).isEqualTo(
 					GioviLists.of(1, 3)
@@ -514,7 +514,7 @@ public class TestGioviList {
 			void minus_narrowerList_shouldIntersecate() {
 				assertThat(
 					visitExpression("""
-						[1 2 3 2] - [2n 4n]
+						[1, 2, 3, 2] - [2n, 4n]
 						""")
 				).isEqualTo(
 					GioviLists.of(1, 3)
@@ -526,7 +526,7 @@ public class TestGioviList {
 			void minus_widerList_shouldIntersecate() {
 				assertThat(
 					visitExpression("""
-						[1 2 3 2] - [2r 4r]
+						[1, 2, 3, 2] - [2r, 4r]
 						""")
 				).isEqualTo(
 					GioviLists.of(1d, 3d)
@@ -539,7 +539,7 @@ public class TestGioviList {
 			void minus_entry_shouldRemoveFirstEntry() {
 				assertThat(
 					visitExpression("""
-						[1 3 2 3] - 3
+						[1, 3, 2, 3] - 3
 						""")
 				).isEqualTo(
 					GioviLists.of(1, 2, 3)
@@ -550,7 +550,7 @@ public class TestGioviList {
 			void minus_narrowerEntry_shouldRemoveFirstEntry() {
 				assertThat(
 					visitExpression("""
-					[1 3 2 3] - 3n
+					[1, 3, 2, 3] - 3n
 					""")
 				).isEqualTo(
 					GioviLists.of(1, 2, 3)
@@ -562,7 +562,7 @@ public class TestGioviList {
 			void minus_widerEntry_shouldRemoveFirstEntry() {
 				assertThat(
 					visitExpression("""
-						[1 3 2 3] - 3r
+						[1, 3, 2, 3] - 3r
 						""")
 				).isEqualTo(
 					GioviLists.of(1d, 2d, 3d)
@@ -582,7 +582,7 @@ public class TestGioviList {
 			@Test
 			void checkingIfContainsEqualEntry_shouldReturnTrue() {
 				assertThat(visitExpression("""
-					["hello" "world"] =~ "world"
+					["hello", "world"] =~ "world"
 					""").asGioviBool().value())
 					.isTrue();
 			}
@@ -590,7 +590,7 @@ public class TestGioviList {
 			@Test
 			void checkingIfContainsEqualEntryWithDifferentType_shouldReturnTrue() {
 				assertThat(visitExpression("""
-					[1i 2i 3i] =~ 1n
+					[1i, 2i, 3i] =~ 1n
 					""").asGioviBool().value())
 					.isTrue();
 			}
@@ -598,7 +598,7 @@ public class TestGioviList {
 			@Test
 			void checkingIfContainsEqualEntries_shouldReturnTrue() {
 				assertThat(visitExpression("""
-					[1 2 3] =~ [1 3]
+					[1, 2, 3] =~ [1, 3]
 					""").asGioviBool().value())
 					.isTrue();
 			}
@@ -606,7 +606,7 @@ public class TestGioviList {
 			@Test
 			void checkingIf_listOfList_contains_equalEntry_shouldReturnTrue() {
 				assertThat(visitNativeBool("""
-					[[1 1 1] [2 2 2] [3 3 3]] =~ [2 2 2]
+					[[1, 1, 1], [2, 2, 2], [3, 3, 3]] =~ [2, 2, 2]
 					"""))
 					.isTrue();
 			}
@@ -614,7 +614,7 @@ public class TestGioviList {
 			@Test
 			void checkingIf_listOfList_contains_multipleEqualEntries_shouldReturnTrue() {
 				assertThat(visitNativeBool("""
-					[[1 1 1] [2 2 2] [3 3 3]] =~ [[1 1 1] [3 3 3]]
+					[[1, 1, 1], [2, 2, 2], [3, 3, 3]] =~ [[1, 1, 1], [3, 3, 3]]
 					"""))
 					.isTrue();
 			}
@@ -622,7 +622,7 @@ public class TestGioviList {
 			@Test
 			void checkingIf_listOfList_contains_notEqualEntry_shouldReturnFalse() {
 				assertThat(visitNativeBool("""
-					[[1 1 1] [2 2 2] [3 3 3]] =~ [1 69 1]
+					[[1, 1, 1], [2, 2, 2], [3, 3, 3]] =~ [1, 69, 1]
 					"""))
 					.isFalse();
 			}
@@ -630,7 +630,7 @@ public class TestGioviList {
 			@Test
 			void checkingIf_listOfList_contains_multipleNotEqualEntries_shouldReturnFalse() {
 				assertThat(visitNativeBool("""
-					[[1 1 1] [2 2 2] [3 3 3]] =~ [[1 1 1] [2 69 2] [3 3 3]]
+					[[1, 1, 1], [2, 2, 2], [3, 3, 3]] =~ [[1, 1, 1], [2, 69, 2], [3, 3, 3]]
 					"""))
 					.isFalse();
 			}
@@ -639,7 +639,7 @@ public class TestGioviList {
 			@Disabled("Clarify requirements")
 			void checkingIf_listOfList_contains_narrowerButEqualEntry_shouldReturnTrue() {
 				assertThat(visitNativeBool("""
-					[[1 1 1] [2 2 2] [3 3 3]] =~ [1n 1n 1n]
+					[[1, 1, 1], [2, 2, 2], [3, 3, 3]] =~ [1n, 1n, 1n]
 					"""))
 					.isTrue();
 			}
@@ -648,7 +648,7 @@ public class TestGioviList {
 			@Disabled("Clarify requirements")
 			void checkingIf_listOfList_contains_multipleNarrowerButEqualEntries_shouldReturnTrue() {
 				assertThat(visitNativeBool("""
-					[[1 1 1] [2 2 2] [3 3 3]] =~ [[1n 1n 1n] [3n 3n 3n]]
+					[[1, 1, 1], [2, 2, 2], [3, 3, 3]] =~ [[1n, 1n, 1n], [3n, 3n, 3n]]
 					"""))
 					.isTrue();
 			}
@@ -661,7 +661,7 @@ public class TestGioviList {
 			@Test
 			void comparingLists_withEqualValues_shouldBeTrue() {
 				assertThat(visitExpression("""
-					["hello" "world"] = ["hello" "world"]
+					["hello", "world"] = ["hello", "world"]
 					""").asGioviBool().value())
 					.isTrue();
 			}
@@ -669,7 +669,7 @@ public class TestGioviList {
 			@Test
 			void comparingLists_withEqualValues_butDifferentSize_shouldBeFalse() {
 				assertThat(visitExpression("""
-					["hello" "world"] = ["hello"]
+					["hello", "world"] = ["hello"]
 					""").asGioviBool().value())
 					.isFalse();
 			}
@@ -677,7 +677,7 @@ public class TestGioviList {
 			@Test
 			void comparingLists_withDifferentValueTypes_shouldBeFalse() {
 				assertThat(visitExpression("""
-					[1 2] = ["hello" "world"]
+					[1, 2] = ["hello", "world"]
 					""").asGioviBool().value())
 					.isFalse();
 			}
@@ -685,7 +685,7 @@ public class TestGioviList {
 			@Test
 			void comparingLists_withDifferentButCompatibleValueTypes_shouldBeTrue() {
 				assertThat(visitExpression("""
-					[1n 2n] = [1r 2r]
+					[1n, 2n] = [1r, 2r]
 					""").asGioviBool().value())
 					.isTrue();
 			}
@@ -698,12 +698,12 @@ public class TestGioviList {
 		class Access {
 
 			@ParameterizedTest
-			@CsvSource(textBlock = """
-				[0 1 2 3 4].0, 0
-				[0 1 2 3 4].1, 1
-				[0 1 2 3 4].2, 2
-				[0 1 2 3 4].3, 3
-				[0 1 2 3 4].4, 4
+			@CsvSource(delimiter = '|', textBlock = """
+				[0, 1, 2, 3, 4].0 | 0
+				[0, 1, 2, 3, 4].1 | 1
+				[0, 1, 2, 3, 4].2 | 2
+				[0, 1, 2, 3, 4].3 | 3
+				[0, 1, 2, 3, 4].4 | 4
 				""")
 			void accessWithInt_shouldReturnElementAtIndex(String expression, Integer expected) {
 				assertThat(visitExpression(expression).unwrapAsGioviValue().value())
@@ -711,12 +711,12 @@ public class TestGioviList {
 			}
 
 			@ParameterizedTest
-			@CsvSource(textBlock = """
-				[0 1 2 3 4].{-1}, 4
-				[0 1 2 3 4].{-2}, 3
-				[0 1 2 3 4].{-3}, 2
-				[0 1 2 3 4].{-4}, 1
-				[0 1 2 3 4].{-5}, 0
+			@CsvSource(delimiter = '|', textBlock = """
+				[0, 1, 2, 3, 4].{-1} | 4
+				[0, 1, 2, 3, 4].{-2} | 3
+				[0, 1, 2, 3, 4].{-3} | 2
+				[0, 1, 2, 3, 4].{-4} | 1
+				[0, 1, 2, 3, 4].{-5} | 0
 				""")
 			void accessWithNegativeInt_shouldReturnElementAtRearIndex(
 				String expression,
@@ -728,18 +728,18 @@ public class TestGioviList {
 
 			static Stream<Arguments> produceEqualGioviLists_range() {
 				return Stream.of(
-					Arguments.of("[0 1 2 3 4].0..4", GioviLists.of(0, 1, 2, 3, 4)),
-					Arguments.of("[0 1 2 3 4].0..3", GioviLists.of(0, 1, 2, 3)),
-					Arguments.of("[0 1 2 3 4].0..2", GioviLists.of(0, 1, 2)),
-					Arguments.of("[0 1 2 3 4].0..1", GioviLists.of(0, 1)),
-					Arguments.of("[0 1 2 3 4].0..0", GioviLists.of(0)),
-					Arguments.of("[0 1 2 3 4].0..4", GioviLists.of(0, 1, 2, 3, 4)),
-					Arguments.of("[0 1 2 3 4].1..4", GioviLists.of(1, 2, 3, 4)),
-					Arguments.of("[0 1 2 3 4].2..4", GioviLists.of(2, 3, 4)),
-					Arguments.of("[0 1 2 3 4].3..4", GioviLists.of(3, 4)),
-					Arguments.of("[0 1 2 3 4].4..4", GioviLists.of(4)),
-					Arguments.of("[0 1 2 3 4].1..3", GioviLists.of(1, 2, 3)),
-					Arguments.of("[0 1 2 3 4].2..4", GioviLists.of(2, 3, 4))
+					Arguments.of("[0, 1, 2, 3, 4].0..4", GioviLists.of(0, 1, 2, 3, 4)),
+					Arguments.of("[0, 1, 2, 3, 4].0..3", GioviLists.of(0, 1, 2, 3)),
+					Arguments.of("[0, 1, 2, 3, 4].0..2", GioviLists.of(0, 1, 2)),
+					Arguments.of("[0, 1, 2, 3, 4].0..1", GioviLists.of(0, 1)),
+					Arguments.of("[0, 1, 2, 3, 4].0..0", GioviLists.of(0)),
+					Arguments.of("[0, 1, 2, 3, 4].0..4", GioviLists.of(0, 1, 2, 3, 4)),
+					Arguments.of("[0, 1, 2, 3, 4].1..4", GioviLists.of(1, 2, 3, 4)),
+					Arguments.of("[0, 1, 2, 3, 4].2..4", GioviLists.of(2, 3, 4)),
+					Arguments.of("[0, 1, 2, 3, 4].3..4", GioviLists.of(3, 4)),
+					Arguments.of("[0, 1, 2, 3, 4].4..4", GioviLists.of(4)),
+					Arguments.of("[0, 1, 2, 3, 4].1..3", GioviLists.of(1, 2, 3)),
+					Arguments.of("[0, 1, 2, 3, 4].2..4", GioviLists.of(2, 3, 4))
 				);
 			}
 
@@ -751,15 +751,15 @@ public class TestGioviList {
 
 			static Stream<Arguments> produceEqualGioviLists_inverseRange() {
 				return Stream.of(
-					Arguments.of("[0 1 2 3 4].4..0", GioviLists.of(4, 3, 2, 1, 0)),
-					Arguments.of("[0 1 2 3 4].3..0", GioviLists.of(3, 2, 1, 0)),
-					Arguments.of("[0 1 2 3 4].2..0", GioviLists.of(2, 1, 0)),
-					Arguments.of("[0 1 2 3 4].1..0", GioviLists.of(1, 0)),
-					Arguments.of("[0 1 2 3 4].4..1", GioviLists.of(4, 3, 2, 1)),
-					Arguments.of("[0 1 2 3 4].4..2", GioviLists.of(4, 3, 2)),
-					Arguments.of("[0 1 2 3 4].4..3", GioviLists.of(4, 3)),
-					Arguments.of("[0 1 2 3 4].3..1", GioviLists.of(3, 2, 1)),
-					Arguments.of("[0 1 2 3 4].4..2", GioviLists.of(4, 3, 2))
+					Arguments.of("[0, 1, 2, 3, 4].4..0", GioviLists.of(4, 3, 2, 1, 0)),
+					Arguments.of("[0, 1, 2, 3, 4].3..0", GioviLists.of(3, 2, 1, 0)),
+					Arguments.of("[0, 1, 2, 3, 4].2..0", GioviLists.of(2, 1, 0)),
+					Arguments.of("[0, 1, 2, 3, 4].1..0", GioviLists.of(1, 0)),
+					Arguments.of("[0, 1, 2, 3, 4].4..1", GioviLists.of(4, 3, 2, 1)),
+					Arguments.of("[0, 1, 2, 3, 4].4..2", GioviLists.of(4, 3, 2)),
+					Arguments.of("[0, 1, 2, 3, 4].4..3", GioviLists.of(4, 3)),
+					Arguments.of("[0, 1, 2, 3, 4].3..1", GioviLists.of(3, 2, 1)),
+					Arguments.of("[0, 1, 2, 3, 4].4..2", GioviLists.of(4, 3, 2))
 				);
 			}
 
@@ -776,7 +776,7 @@ public class TestGioviList {
 			@Test
 			void accessWithLengthOperator_shouldReturnEntriesCount() {
 				assertThat(visitExpression("""
-					[0 1 2 3 4]._count
+					[0, 1, 2, 3, 4]._count
 					""").asGioviInt().value())
 					.isEqualTo(5);
 			}
@@ -784,7 +784,7 @@ public class TestGioviList {
 			@Test
 			void accessWithIndexesOperator_shouldReturnRange() {
 				assertThat(visitExpression("""
-					[0 1 2 3 4]._range
+					[0, 1, 2, 3, 4]._range
 					"""))
 					.isEqualTo(Range.of(0, 4, 1));
 			}
@@ -798,7 +798,7 @@ public class TestGioviList {
 			void testUpcasting() {
 				assertThat(
 					visitExpression("""
-						[1 2 3] as [Real]
+						[1, 2, 3] as [Real]
 						""")
 						.asGioviList()
 						.value()
@@ -812,7 +812,7 @@ public class TestGioviList {
 			void testDowncasting() {
 				assertThat(
 					visitExpression("""
-					[1.69 2.69 3.69] as [Int]
+					[1.69, 2.69, 3.69] as [Int]
 					""")
 						.asGioviList()
 						.value()
@@ -825,7 +825,7 @@ public class TestGioviList {
 			@Test
 			void downcasting_shouldDowncastAllValues() {
 				assertThat(visitExpression("""
-					[1.69 2.69 3.69] as [Int]
+					[1.69, 2.69, 3.69] as [Int]
 					""")).isEqualTo(
 					GioviLists.of(
 						1, 2, 3
@@ -857,10 +857,10 @@ public class TestGioviList {
 		}
 
 		@ParameterizedTest
-		@CsvSource(textBlock = """
-			[].count(), 0
-			[1].count(), 1
-			[1 2 3 4].count(), 4
+		@CsvSource(delimiter = '|', textBlock = """
+			[].count() | 0
+			[1].count() | 1
+			[1, 2, 3, 4].count() | 4
 			"""
 		)
 		void test_count(String code, int expected) {
@@ -869,9 +869,9 @@ public class TestGioviList {
 		}
 
 		@ParameterizedTest
-		@CsvSource(textBlock = """
-			[].isEmpty(), true
-			[1].isEmpty(), false
+		@CsvSource(delimiter = '|', textBlock = """
+			[].isEmpty() | true
+			[1].isEmpty() | false
 			"""
 		)
 		void test_isEmpty(String code, boolean expected) {
@@ -882,7 +882,7 @@ public class TestGioviList {
 		@Test
 		void testThat_add_returnsSameInstance() {
 			var visitor = visit("""
-				l [Int] <- [0 1 2 3 4]
+				l [Int] <- [0, 1, 2, 3, 4]
 				""");
 			var l = visitor.lookup("l").orElseThrow().unwrapAsGioviValue();
 			assertThat(visitExpression(visitor, """
@@ -894,7 +894,7 @@ public class TestGioviList {
 		@Test
 		void testThat_add_shouldAdd_atEnd() {
 			var visitor = visit("""
-				l [Int] <- [0 1 2 3 4]
+				l [Int] <- [0, 1, 2, 3, 4]
 				l.add(69)
 				""");
 			assertThat(visitor.lookup("l"))
@@ -905,7 +905,7 @@ public class TestGioviList {
 		@Test
 		void testThat_add_shouldAdd_atSpecifiedIndex() {
 			var visitor = visit("""
-				l [Int] <- [0 1 2 3 4]
+				l [Int] <- [0, 1, 2, 3, 4]
 				l.add(69, 2)
 				l.add(420, -2)
 				""");
@@ -917,7 +917,7 @@ public class TestGioviList {
 		@Test
 		void test_replace() {
 			var visitor = visit("""
-				l [Int] <- [0 1 2 3 4]
+				l [Int] <- [0, 1, 2, 3, 4]
 				l.replace(index:1, element:69)
 				""");
 			assertThat(visitor.lookup("l"))
@@ -928,7 +928,7 @@ public class TestGioviList {
 		@Test
 		void test_remove() {
 			var visitor = visit("""
-				l [Int] <- [0 1 2 3 4]
+				l [Int] <- [0, 1, 2, 3, 4]
 				l.remove(1)
 				""");
 			assertThat(visitor.lookup("l"))
@@ -939,7 +939,7 @@ public class TestGioviList {
 		@Test
 		void test_reverse() {
 			var visitor = visit("""
-				l [Int] <- [0 1 2 3 4]
+				l [Int] <- [0, 1, 2, 3, 4]
 				l.reverse()
 				""");
 			assertThat(visitor.lookup("l"))
@@ -950,7 +950,7 @@ public class TestGioviList {
 		@Test
 		void test_reversed() {
 			var visitor = visit("""
-				l [Int] <- [0 1 2 3 4]
+				l [Int] <- [0, 1, 2, 3, 4]
 				""");
 			var l = visitor.lookup("l").orElseThrow().unwrapAsGioviValue();
 			assertThat(visitExpression(visitor, """
@@ -963,7 +963,7 @@ public class TestGioviList {
 		@Test
 		void test_find() {
 			var visitor = visit("""
-				l [Real] <- [0r 1r 2r 3r 4r]
+				l [Real] <- [0r, 1r, 2r, 3r, 4r]
 				""");
 			assertThat(visitExpression(visitor, """
 				l.find(2n)
@@ -979,7 +979,7 @@ public class TestGioviList {
 		@Test
 		void testThat_find_notEqualElement_returnsFalse() {
 			var visitor = visit("""
-				l [Real] <- [0r 1r 2r 3r 4r]
+				l [Real] <- [0r, 1r, 2r, 3r, 4r]
 				""");
 			assertThat(visitExpression(visitor, """
 				l.find(69)

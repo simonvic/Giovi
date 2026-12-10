@@ -117,8 +117,8 @@ public class TestGioviMap {
 			assertThat(
 				visitExpression("""
 					[
-						1 => ["a" "b" "c"]
-						2 => ["foo" "bar"]
+						1 => ["a", "b", "c"]
+						2 => ["foo", "bar"]
 						3 => ["foobar"]
 					]
 					""")
@@ -136,9 +136,9 @@ public class TestGioviMap {
 			assertThatExceptionOfType(GioviException.class)
 				.isThrownBy(() -> visitExpression("""
 					[
-						1 => ["a" "b" "c"]
-						2 => [1 2 3]
-						3 => [true false true]
+						1 => ["a", "b", "c"]
+						2 => [1, 2, 3]
+						3 => [true, false, true]
 					]
 					"""));
 		}
@@ -148,9 +148,9 @@ public class TestGioviMap {
 			assertThat(
 				visitExpression("""
 					[
-						1 => [1n 2n]
-						2 => [69i 420i]
-						3 => [6.9 4.20]
+						1 => [1n, 2n]
+						2 => [69i, 420i]
+						3 => [6.9, 4.20]
 					]
 					""")
 					.asGioviMap()
@@ -163,9 +163,9 @@ public class TestGioviMap {
 			assertThatExceptionOfType(GioviException.class)
 				.isThrownBy(() -> visitExpression("""
 					[
-						1 => [1n 2n]
-						2 => [69i 420i]
-						3 => ["a" "b"]
+						1 => [1n, 2n]
+						2 => [69i, 420i]
+						3 => ["a", "b"]
 					]
 					"""));
 		}
@@ -175,9 +175,9 @@ public class TestGioviMap {
 			assertThatExceptionOfType(GioviException.class)
 				.isThrownBy(() -> visitExpression("""
 					[
-						1 => ["a" "b"]
-						2 => [69i 420i]
-						3 => [true false]
+						1 => ["a", "b"]
+						2 => [69i, 420i]
+						3 => [true, false]
 					]
 					"""));
 		}
@@ -843,7 +843,7 @@ public class TestGioviMap {
 		@Test
 		void test_replace() {
 			var visitor = visit("""
-				l [Int] <- [0 1 2 3 4]
+				l [Int] <- [0, 1, 2, 3, 4]
 				l.replace(index:1, element:69)
 				""");
 			assertThat(visitor.lookup("l"))
@@ -854,7 +854,7 @@ public class TestGioviMap {
 		@Test
 		void test_remove() {
 			var visitor = visit("""
-				l [Int] <- [0 1 2 3 4]
+				l [Int] <- [0, 1, 2, 3, 4]
 				l.remove(1)
 				""");
 			assertThat(visitor.lookup("l"))
@@ -865,7 +865,7 @@ public class TestGioviMap {
 		@Test
 		void test_reverse() {
 			var visitor = visit("""
-				l [Int] <- [0 1 2 3 4]
+				l [Int] <- [0, 1, 2, 3, 4]
 				l.reverse()
 				""");
 			assertThat(visitor.lookup("l"))
@@ -876,7 +876,7 @@ public class TestGioviMap {
 		@Test
 		void test_reversed() {
 			var visitor = visit("""
-				l [Int] <- [0 1 2 3 4]
+				l [Int] <- [0, 1, 2, 3, 4]
 				""");
 			var l = visitor.lookup("l").orElseThrow().unwrapAsGioviValue();
 			assertThat(visitExpression(visitor, """
@@ -889,7 +889,7 @@ public class TestGioviMap {
 		@Test
 		void test_find() {
 			var visitor = visit("""
-				l [Real] <- [0r 1r 2r 3r 4r]
+				l [Real] <- [0r, 1r, 2r, 3r, 4r]
 				""");
 			assertThat(visitExpression(visitor, """
 				l.find(2n)
@@ -905,7 +905,7 @@ public class TestGioviMap {
 		@Test
 		void testThat_find_notEqualElement_returnsFalse() {
 			var visitor = visit("""
-				l [Real] <- [0r 1r 2r 3r 4r]
+				l [Real] <- [0r, 1r, 2r, 3r, 4r]
 				""");
 			assertThat(visitExpression(visitor, """
 				l.find(69)

@@ -24,8 +24,8 @@ public class TestForStatement {
 		void onList() {
 			visit(
 				"""
-				"for _ in [1 2 3]" -> _out
-				for _ in [1 2 3] do "_" -> _out
+				"for _ in [1, 2, 3]" -> _out
+				for _ in [1, 2, 3] do "_" -> _out
 				"""
 			);
 		}
@@ -59,8 +59,8 @@ public class TestForStatement {
 		void onList() {
 			visit(
 				"""
-				'for i in [1 2 3]' -> _out
-				for i in [1 2 3] do i -> _out
+				'for i in [1, 2, 3]' -> _out
+				for i in [1, 2, 3] do i -> _out
 				"""
 			);
 		}
@@ -258,14 +258,14 @@ public class TestForStatement {
 				"""
 				nestedList [[[Int]]] <- [
 					[
-						[1      2      3]
-						[10     20     30]
-						[100    200    300]
-					]
+						[1,      2,      3],
+						[10,     20,     30],
+						[100,    200,    300],
+					],
 					[
-						[1000   2000   3000]
-						[10000  20000  30000]
-						[100000 200000 300000]
+						[1000,   2000,   3000],
+						[10000,  20000,  30000],
+						[100000, 200000, 300000],
 					]
 				]
 				"for i in $nestedList" -> _out
@@ -299,8 +299,8 @@ public class TestForStatement {
 			visit(
 				"""
 				map [Text => [Int]] <- [
-					"a" => [1 2 3]
-					"b" => [10 20 30]
+					"a" => [1, 2, 3]
+					"b" => [10, 20, 30]
 				]
 				"for u => v in $map" -> _out
 				for u => v in map do "$u => $v" -> _out
@@ -319,7 +319,7 @@ public class TestForStatement {
 					[
 						"a" => ["x"=>1 "y"=>2 "z"=>3]
 						"b" => ["u"=>10 "v"=>20 "w"=>30]
-					]
+					],
 					[
 						"A" => ["X"=>100 "Y"=>200 "Z"=>300]
 						"B" => ["U"=>1000 "V"=>2000 "W"=>3000]
@@ -368,7 +368,7 @@ public class TestForStatement {
 						Bar.<1,      2,      Foo.<3,      4,      5>>,
 						Bar.<10,     20,     Foo.<30,     40,     50>>,
 						Bar.<100,    200,    Foo.<300,    400,    500>>,
-					]
+					],
 					[
 						Bar.<1000,   2000,   Foo.<3000,   4000,   5000>>,
 						Bar.<10000,  20000,  Foo.<30000,  40000,  50000>>,
@@ -450,7 +450,7 @@ public class TestForStatement {
 										<true, <1i, 1n>, "yes">
 									]
 								]
-							]
+							],
 							[
 								"b" => [
 									"ba" => [
@@ -462,8 +462,8 @@ public class TestForStatement {
 										<true, <1i, 1n>, "yes">
 									]
 								]
-							]
-						]
+							],
+						],
 						[
 							[
 								"A" => [
@@ -476,7 +476,7 @@ public class TestForStatement {
 										<true, <1i, 1n>, "yes">
 									]
 								]
-							]
+							],
 							[
 								"B" => [
 									"Ba" => [

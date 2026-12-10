@@ -94,7 +94,7 @@ public class TestDefaults {
 		void testDefaultOverrideList() {
 			assertThat(
 				visit("""
-					x [Int] default [1 2 3]
+					x [Int] default [1, 2, 3]
 					""")
 					.getCurrentScope()
 					.getVariable("x")
@@ -135,10 +135,10 @@ public class TestDefaults {
 					bar Bar
 				>
 				x Foo default Foo.<
-					foo: "foo"
+					foo: "foo",
 					bar: Bar.<
-						baz: "baz"
-						foobar: [1 2 3]
+						baz: "baz",
+						foobar: [1, 2, 3],
 					>
 				>
 				""")
@@ -184,15 +184,15 @@ public class TestDefaults {
 				Foo <
 					foo Text default "foodefault"
 					bar Bar default Bar.<
-						baz: "overriden bazdefault"
-						foobar: [420]
+						baz: "overriden bazdefault",
+						foobar: [420],
 					>
 				>
 				x Foo default Foo.<
-					foo: "foo"
+					foo: "foo",
 					bar: Bar.<
-						baz: "baz"
-						foobar: [1 2 3]
+						baz: "baz",
+						foobar: [1, 2, 3],
 					>
 				>
 				""")
@@ -301,8 +301,8 @@ public class TestDefaults {
 		void testDefaultResetList() {
 			assertThat(
 				visit("""
-					x [Int] default [1 2 3]
-					[69 420] -> x
+					x [Int] default [1, 2, 3]
+					[69, 420] -> x
 					default -> x
 					""")
 					.getCurrentScope()
@@ -350,17 +350,17 @@ public class TestDefaults {
 						bar Bar
 					>
 					x Foo default Foo.<
-						foo: "foo"
+						foo: "foo",
 						bar: Bar.<
-							baz: "baz"
-							foobar: [1 2 3]
+							baz: "baz",
+							foobar: [1, 2, 3],
 						>
 					>
 					x <- Foo.<
-						foo: "hello"
+						foo: "hello",
 						bar: Bar.<
-							baz: "world"
-							foobar: [69 420]
+							baz: "world",
+							foobar: [69, 420]
 						>
 					>
 					default -> x
@@ -450,7 +450,7 @@ public class TestDefaults {
 		void testDotDefaultList() {
 			assertThat(
 				visitExpression("""
-				[1 2 3].default
+				[1, 2, 3].default
 				""")
 			).isEqualTo(new GioviList(GioviType.LIST_OF_INT));
 		}
@@ -469,7 +469,7 @@ public class TestDefaults {
 			assertThat(
 				visitExpression(
 					"""
-					<1 true "foo">.default
+					<1, true, "foo">.default
 					"""
 				).asGioviValue().value()
 			).isEqualTo(
@@ -484,7 +484,7 @@ public class TestDefaults {
 			assertThat(
 				visitExpression(
 					"""
-					<a:1 b:true c:"foo">.default
+					<a:1, b:true, c:"foo">.default
 					"""
 				).asGioviValue().value()
 			).isEqualTo(
@@ -559,7 +559,7 @@ public class TestDefaults {
 		@Test
 		void testDotDefaultList() {
 			var visitor = visit("""
-				x [Int] default [1 2 3]
+				x [Int] default [1, 2, 3]
 				""");
 			assertThat(visitExpression(visitor, """
 				x.default
@@ -590,10 +590,10 @@ public class TestDefaults {
 					bar Bar
 				>
 				x Foo default Foo.<
-					foo: "foo"
+					foo: "foo",
 					bar: Bar.<
-						baz: "baz"
-						foobar: [1 2 3]
+						baz: "baz",
+						foobar: [1, 2, 3]
 					>
 				>
 				""");
@@ -704,14 +704,14 @@ public class TestDefaults {
 			var visitor = visit("""
 				Bar <
 					baz Text default "baz"
-					foobar [Int] default [1 2 3]
+					foobar [Int] default [1, 2, 3]
 				>
 				Foo <
 					foo Text default "foo"
 					bar Bar
 					foobar Bar default Bar.<
-						baz: "BAZ"
-						foobar: [69 420]
+						baz: "BAZ",
+						foobar: [69, 420]
 					>
 				>
 				""");

@@ -40,10 +40,11 @@ public class TestExpressionEquality {
 
 	@ParameterizedTest
 	@CsvSource(
+		delimiter = '|',
 		textBlock = """
-		[0 1 2 3] = [0 1 2 3], true
-		[0 1 2 3] = [0 1 2 3 4], false
-		[0 1 2 3] = [0 1 2], false
+		[0, 1, 2, 3] = [0, 1, 2, 3] | true
+		[0, 1, 2, 3] = [0, 1, 2, 3, 4] | false
+		[0, 1, 2, 3] = [0, 1, 2] | false
 		"""
 	)
 	public void testEquality_List(String code, boolean expected) {
