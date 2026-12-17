@@ -37,6 +37,137 @@ public class TestGioviText {
 		}
 
 		@Nested
+		class Escapes {
+
+			@Test
+			void testEscapes() {
+				assertThat(visitExpression("""
+					"\\\\\\s\\t\\n\\b\\r\\f\\"\\'\\{\\$\\}\\u{2192}\\u{1F4A9}"
+					""").asGioviText().value()).isEqualTo(
+					"\\\s\t\n\b\r\f\"'{$}\u2192\uD83D\uDCA9"
+				);
+			}
+
+			@Test
+			void slash() {
+				assertThat(visitExpression("""
+					"\\\\"
+					""").asGioviText().value()).isEqualTo(
+					"\\"
+				);
+			}
+
+			@Test
+			void space() {
+				assertThat(visitExpression("""
+					"\\s"
+					""").asGioviText().value()).isEqualTo(
+					"\s"
+				);
+			}
+
+			@Test
+			void tab() {
+				assertThat(visitExpression("""
+					"\\t"
+					""").asGioviText().value()).isEqualTo(
+					"\t"
+				);
+			}
+
+			@Test
+			void newline() {
+				assertThat(visitExpression("""
+					"\\n"
+					""").asGioviText().value()).isEqualTo(
+					"\n"
+				);
+			}
+
+			@Test
+			void backspace() {
+				assertThat(visitExpression("""
+					"\\b"
+					""").asGioviText().value()).isEqualTo(
+					"\b"
+				);
+			}
+
+			@Test
+			void return_escape() {
+				assertThat(visitExpression("""
+					"\\r"
+					""").asGioviText().value()).isEqualTo(
+					"\r"
+				);
+			}
+
+			@Test
+			void formfeed() {
+				assertThat(visitExpression("""
+					"\\f"
+					""").asGioviText().value()).isEqualTo(
+					"\f"
+				);
+			}
+
+			@Test
+			void doubleQuotes() {
+				assertThat(visitExpression("""
+					"\\""
+					""").asGioviText().value()).isEqualTo(
+					"\""
+				);
+			}
+
+			@Test
+			void singleQuotes() {
+				assertThat(visitExpression("""
+					"\\'"
+					""").asGioviText().value()).isEqualTo(
+					"'"
+				);
+			}
+
+			@Test
+			void dollar() {
+				assertThat(visitExpression("""
+					"\\$"
+					""").asGioviText().value()).isEqualTo(
+					"$"
+				);
+			}
+
+			@Test
+			void braces() {
+				assertThat(visitExpression("""
+					"\\{\\}"
+					""").asGioviText().value()).isEqualTo(
+					"{}"
+				);
+			}
+
+			@Test
+			void unicode_bmp() {
+				assertThat(visitExpression("""
+					"\\u{2192}"
+					""").asGioviText().value()).isEqualTo(
+					"\u2192"
+				);
+			}
+
+			@Test
+			void unicode_non_bmp() {
+				assertThat(visitExpression("""
+					"\\u{1F4A9}"
+					""").asGioviText().value()).isEqualTo(
+					"\uD83D\uDCA9"
+				);
+			}
+
+		}
+
+		@Nested
 		class TextBlock {
 
 			@Test

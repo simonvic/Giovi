@@ -47,7 +47,7 @@ public class TextProcessor {
 	);
 
 	private static final Pattern PATTERN_ESCAPE_UNICODE = Pattern.compile(
-		Matcher.quoteReplacement("\\u([a-fA-F0-9]{4})")
+		"\\\\u\\{([0-9a-fA-F]+)\\}"
 	);
 
 	private static final Pattern PATTERN_EXPRESSION = Pattern.compile("\\$\\{([^\\$]*)}");
@@ -205,7 +205,7 @@ public class TextProcessor {
 		text = PATTERN_QUOTED_ESCAPED_FORMFEED.matcher(text).replaceAll("\f");
 		text = PATTERN_ESCAPE_CHAR.matcher(text).replaceAll(result -> result.group(1));
 		text = PATTERN_ESCAPE_UNICODE.matcher(text).replaceAll(
-			result -> String.valueOf((char) Integer.parseInt(result.group(1), 16))
+			result -> String.valueOf(Character.toChars(Integer.parseInt(result.group(1), 16)))
 		);
 		return text;
 	}
